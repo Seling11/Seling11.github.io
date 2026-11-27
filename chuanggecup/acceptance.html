@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090a14">
+  <meta name="description" content="第三届创格杯 A 题自动音游打击系统现场验收测评">
+  <title>验收测评 · 创格杯</title>
+  <link rel="stylesheet" href="acceptance.css">
+  <script src="acceptance.js" defer></script>
+</head>
+<body>
+  <main id="app" data-view="welcome">
+    <header class="masthead">
+      <a href="index.html" class="brand"><span class="brand-mark">CG</span><span>创格杯<small>自动音游打击系统</small></span></a>
+      <div class="header-controls">
+        <div class="session-clock" id="sessionClock" hidden><span id="clockLabel"></span><strong id="clockValue"></strong></div>
+        <button type="button" id="fullscreenButton" class="button subtle" hidden>全屏</button>
+      </div>
+    </header>
+
+    <section class="welcome screen" id="welcome" aria-labelledby="welcomeTitle">
+      <div class="hero">
+        <p class="eyebrow">第三届创格杯 · A 题</p>
+        <h1 id="welcomeTitle">验收测评<span>.</span></h1>
+        <p class="lead">先用 15 分钟安装、校准和试打。进入正式测评后，逐项记录四轨打击成绩。</p>
+        <div class="actions"><button type="button" class="button primary" id="enterButton">进入验收测评</button><a class="button subtle" href="index.html">返回调试测评</a></div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="visual-halo"></div>
+        <div class="signal"><i></i><i></i><i></i><i></i><span></span></div>
+        <div class="visual-corners"></div>
+      </div>
+      <div class="welcome-meta"><span>现场调试 <b>15 分钟</b></span><span>正式测评 <b>15 分钟</b></span><span>验收项目 <b>6 项</b></span></div>
+    </section>
+
+    <section class="intro screen" id="intro" data-phase="ready" hidden aria-labelledby="introTitle">
+      <div class="intro-grid" aria-hidden="true"></div>
+      <div class="intro-ring" aria-hidden="true"></div>
+      <p class="eyebrow">创格杯 · 验收入场</p>
+      <h1 id="introTitle">现场调试准备</h1>
+      <div id="introCounter" class="intro-counter" aria-hidden="true">15<span>分钟</span></div>
+      <div class="countdown-steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <p id="introCaption">最多 15 分钟现场调试准备</p>
+    </section>
+
+    <section class="screen workspace" id="picker" hidden aria-labelledby="pickerTitle">
+      <div class="section-head">
+        <div><p class="eyebrow" id="pickerStage"></p><h1 id="pickerTitle"></h1><p class="lead" id="pickerCopy"></p></div>
+        <div class="actions">
+          <button class="button danger" type="button" id="exitFormalButton" hidden>结束本次测评</button>
+          <button class="button subtle" type="button" id="pickerAction"></button>
+        </div>
+      </div>
+      <div class="mode-columns" id="modeList"></div>
+      <div class="setup" id="practiceSetup">
+        <label for="arenaWidth">四轨总宽度 <output id="widthValue" for="arenaWidth">100%</output></label>
+        <input id="arenaWidth" type="range" min="30" max="100" value="100">
+        <p>调试期间可校准轨道宽度，正式测评沿用此设置。</p>
+      </div>
+    </section>
+
+    <section class="screen interlude" id="locked" hidden aria-labelledby="lockedTitle">
+      <div class="interlude-card">
+        <p class="eyebrow">现场调试</p>
+        <div class="lock-signal" aria-hidden="true"><i></i><i></i><i></i></div>
+        <h1 id="lockedTitle">调试已结束</h1>
+        <p id="lockedCopy" class="lead"></p>
+        <div class="actions">
+          <button class="button subtle" type="button" id="extensionButton">额外 5 分钟调试</button>
+          <button class="button primary" type="button" id="formalButton">开始正式测评</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen game" id="game" hidden aria-label="四轨测评">
+      <div class="game-hud">
+        <div class="game-title"><span id="gameMode"></span><strong id="gameTitle"></strong></div>
+        <div class="game-metrics" aria-label="本题记录">
+          <div><span>有效</span><strong id="hitCount">0</strong></div>
+          <div><span>误击</span><strong id="errorCount">0</strong></div>
+          <div><span>漏击</span><strong id="missCount">0</strong></div>
+        </div>
+        <button type="button" class="button subtle" id="endRunButton">结束本题</button>
+      </div>
+      <div class="arena" id="arena">
+        <div class="lanes" id="lanes">
+          <div class="lane" data-lane="1"></div>
+          <div class="lane" data-lane="2"></div>
+          <div class="lane" data-lane="3"></div>
+          <div class="lane" data-lane="4"></div>
+        </div>
+        <div class="game-ready" id="ready">
+          <div class="ready-card">
+            <p class="eyebrow" id="readyLabel"></p>
+            <h2 id="readyTitle"></h2>
+            <p id="readyCopy"></p>
+            <button type="button" class="button primary" id="startRunButton">开始本题</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen workspace result-screen" id="result" hidden aria-labelledby="resultTitle">
+      <div class="result-panel" id="resultPanel">
+        <div class="result-aura" aria-hidden="true"></div>
+        <p class="eyebrow" id="resultStage"></p>
+        <h1 id="resultTitle"></h1>
+        <p class="lead" id="resultReason"></p>
+        <div id="resultDetails"></div>
+        <div class="actions" id="resultActions"></div>
+      </div>
+    </section>
+
+    <section class="screen workspace" id="summary" hidden aria-labelledby="summaryTitle">
+      <div class="section-head">
+        <div><p class="eyebrow">创格杯 · 现场验收</p><h1 id="summaryTitle">成绩汇总</h1></div>
+        <div class="actions"><button class="button subtle" type="button" id="backToPicker">返回选题</button></div>
+      </div>
+      <div id="summaryOverview" class="summary-overview"></div>
+      <div id="summaryLatest"></div>
+      <div id="summaryRows" class="summary-rows"></div>
+    </section>
+    <dialog id="exitFormalDialog" class="prompt-dialog" aria-labelledby="exitFormalTitle" aria-describedby="exitFormalDescription">
+      <h2 id="exitFormalTitle">结束本次测评？</h2>
+      <p id="exitFormalDescription">确认后将返回封面，本场成绩和已用次数会清空。</p>
+      <div class="actions">
+        <button id="cancelFormalExit" class="button subtle" type="button" autofocus>继续测评</button>
+        <button id="confirmFormalExit" class="button danger" type="button">确认退出</button>
+      </div>
+    </dialog>
+    <dialog id="formalPasswordDialog" class="prompt-dialog" aria-labelledby="formalPasswordTitle">
+      <h2 id="formalPasswordTitle">正式测评密码</h2>
+      <form id="formalPasswordForm">
+        <label for="formalPassword">输入 6 位密码</label>
+        <input id="formalPassword" type="password" inputmode="numeric" maxlength="6" autocomplete="off" aria-describedby="formalPasswordError" autofocus>
+        <p id="formalPasswordError" class="password-error" role="alert" hidden>密码不正确，请重新输入。</p>
+        <div class="actions">
+          <button id="cancelFormalStart" class="button subtle" type="button">取消</button>
+          <button class="button primary" type="submit">确认开始</button>
+        </div>
+      </form>
+    </dialog>
+    <div id="screenSweep" class="screen-sweep" aria-hidden="true"></div>
+    <p class="notice" id="notice" role="status" hidden></p>
+    <noscript>请启用 JavaScript 后打开验收测评。</noscript>
+  </main>
+</body>
+</html>

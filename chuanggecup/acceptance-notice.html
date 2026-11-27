@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="第三届创格杯 A 题调试测评与验收测评规则对照">
+  <title>验收规则修改公告 · 创格杯</title>
+  <link rel="stylesheet" href="acceptance-notice.css">
+</head>
+<body class="cg-notice-page">
+  <main class="cg-notice">
+    <header class="cg-notice-hero">
+      <p class="cg-notice-kicker">第三届创格杯 · A 题</p>
+      <h1>验收规则修改公告</h1>
+      <p>为降低验收难度，动态关卡只减少了部分题目的黑块数量。<strong>下落速度、加速方式和出块时间间隔全部沿用原调试测评。</strong></p>
+      <dl class="cg-notice-changes">
+        <div><dt>1.3 基础挑战</dt><dd><del>20</del> <span aria-hidden="true">→</span><span class="cg-notice-sr">减至</span> <strong>15 块</strong></dd></div>
+        <div><dt>2.1 复杂音符</dt><dd><del>24</del> <span aria-hidden="true">→</span><span class="cg-notice-sr">减至</span> <strong>20 块</strong></dd></div>
+      </dl>
+      <p class="cg-notice-reassurance">沿用调试时的设备、屏幕方向和四轨尺寸，已校准的识别参数与击打时序可以直接使用。</p>
+      <nav class="cg-notice-actions" aria-label="测评入口">
+        <a class="cg-notice-button primary" href="acceptance.html">进入验收测评</a>
+        <a class="cg-notice-button" href="index.html#from-acceptance-notice">返回调试测评</a>
+      </nav>
+    </header>
+
+    <section class="cg-notice-details" aria-labelledby="comparisonTitle">
+      <h2 id="comparisonTitle">调试测评与验收测评对照</h2>
+      <div class="cg-notice-table-wrap" role="region" aria-label="各题规则对照" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">项目</th><th scope="col">原调试测评</th><th scope="col">验收测评</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1.1 模块顺序</th><td>依次点击 4 个静止黑块。</td><td>从左到右依次点击四条轨道，各列任意位置均可。</td></tr>
+            <tr><th scope="row">1.2 静态识别</th><td>手动移动 10 块黑块。</td><td>仍为 10 块。未击中的黑块滑出底边记漏击。</td></tr>
+            <tr><th scope="row">1.3 基础挑战</th><td>20 块，固定速度下落。</td><td>减少到 15 块，沿用原固定速度和出块间隔。</td></tr>
+            <tr><th scope="row">2.1 复杂音符</th><td>20 组，共 24 块，含双块。</td><td>按 20 个实际黑块验收，保留双块及原下落速度、组间时序。</td></tr>
+            <tr><th scope="row">2.2 变速</th><td>30 块，每 10 块切换一个速度档。</td><td>仍为 30 块，三档速度和各档时序一致。</td></tr>
+            <tr><th scope="row">2.3 无限挑战</th><td>后续黑块更快，间隔逐渐缩短。首次误击或漏击即结束。</td><td>沿用原逐块提速与间隔设置。累计 6 次误击或 11 次漏击时结束。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="cg-notice-details" aria-labelledby="timingTitle">
+      <h2 id="timingTitle">两页共用的下落参数</h2>
+      <p>以下像素速度以四轨区高度均为 600 CSS 像素为例。实际像素速度随轨道高度计算。2.2 和 2.3 中，每块黑块在自己的下落过程中保持匀速。</p>
+      <div class="cg-notice-table-wrap" role="region" aria-label="两页共用的下落速度和间隔" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">项目</th><th scope="col">参考下落速度</th><th scope="col">参考时序</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1.3 基础挑战</th><td>约 222 px/s</td><td>相邻块约隔 2.45～2.95 秒</td></tr>
+            <tr><th scope="row">2.1 复杂音符</th><td>136 px/s</td><td>相邻组约隔 0.56～0.64 秒</td></tr>
+            <tr><th scope="row">2.2 变速</th><td>约 130、155、188 px/s</td><td>三档预定到达间隔分别约为 0.70～0.73、0.56～0.59、0.44～0.47 秒</td></tr>
+            <tr><th scope="row">2.3 无限挑战</th><td>约 139 px/s，逐块提高至约 252 px/s</td><td>预定到达间隔从约 0.54～0.58 秒缩短至 0.30～0.34 秒</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="cg-notice-details" aria-labelledby="processTitle">
+      <h2 id="processTitle">现场验收流程</h2>
+      <p>现场调试 15 分钟，最多加时一次 5 分钟。正式测评另计 15 分钟，剩余 5 分钟和到时会提醒，到时仍可继续。</p>
+      <p>每项最多测 3 次，计分题取最高分。前五题自动计分满分 80 分，2.3 记录击打情况和结束速度。基本要求拿满 55 分且 2.1、2.2 合计至少 10 分，可参加附加挑战。</p>
+    </section>
+  </main>
+</body>
+</html>

@@ -97,7 +97,7 @@
   <dialog id="acceptanceNotice" class="cg-notice-dialog" aria-labelledby="acceptanceNoticeTitle" aria-describedby="acceptanceNoticeIntro">
     <p class="cg-notice-kicker">第三届创格杯 · A 题</p>
     <h2 id="acceptanceNoticeTitle">验收规则修改公告</h2>
-    <p id="acceptanceNoticeIntro">为降低验收难度，动态关卡只减少了部分题目的黑块数量。<strong>下落速度、变速档位和出块间隔全部沿用原调试测评。</strong></p>
+    <p id="acceptanceNoticeIntro">为降低验收难度，1.3 和 2.1 减少了黑块数量。<strong>两版使用相同的下落与出块参数，2.3 均在第 213 块后继续提速。</strong></p>
     <dl class="cg-notice-changes">
       <div><dt>1.3 基础挑战</dt><dd>20 减至 <strong>15 块</strong></dd></div>
       <div><dt>2.1 复杂音符</dt><dd>24 减至 <strong>20 块</strong></dd></div>
@@ -110,6 +110,7 @@
     <a class="cg-notice-link" href="acceptance-notice.html">查看完整规则对照</a>
   </dialog>
   <div class="modal-backdrop" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle"><div class="modal"><div class="eyebrow">SESSION COMPLETE</div><h2 id="resultTitle">本轮测评完成</h2><p id="resultDesc"></p><div class="result-grid"><div class="metric"><div class="metric-label">有效命中</div><div class="metric-value" id="resultHits">0</div></div><div class="metric"><div class="metric-label">误击 / 漏击</div><div class="metric-value" id="resultErrors">0 / 0</div></div><div class="metric"><div class="metric-label">完成比例</div><div class="metric-value" id="resultRate">0%</div></div></div><p>本程序记录过程数据，正式分数按现场统一评分标准计算。</p><div class="modal-actions"><button class="secondary-btn" id="closeModal" type="button">查看记录</button><button class="primary-btn" id="exportModal" type="button">导出本轮 CSV</button></div></div></div>
+  <script src="infinite-timing.js"></script>
   <script>
     (()=>{
       const modes=[
@@ -118,7 +119,7 @@
         {id:'basic',num:'1.3',title:'基础挑战模式',sub:'固定速度 · 20 个目标',desc:'四轨随机生成 20 个黑色目标块。目标向下移动，敲中黑块本身才计为有效。',count:20,label:'20 个目标',kind:'single',eyebrow:'BASIC REQUIREMENT · 1.3'},
         {id:'complex',num:'2.1',title:'复杂音符模式',sub:'连续下落 · 双轨目标',desc:'20 组连续下落事件，包含不同轨道交替、双轨同时目标及快速连续目标；敲中每个黑块，按完成组数计比例。',count:20,label:'20 组事件',kind:'complex',eyebrow:'ADVANCED · 2.1'},
         {id:'variable',num:'2.2',title:'变速模式',sub:'连续下落 · 速度逐段提升',desc:'黑色目标块连续出现，下落速度和出现频率逐段提升；按有效命中比例记录。',count:30,label:'30 个目标',kind:'variable',eyebrow:'ADVANCED · 2.2'},
-        {id:'infinite',num:'2.3',title:'无限挑战模式',sub:'连续下落 · 难度逐渐提升',desc:'黑块在四轨间连续出现，速度与出现频率逐步提升；漏击或敲错位置后本轮结束。',count:null,label:'挑战记录',kind:'infinite',eyebrow:'ADVANCED · 2.3'},
+        {id:'infinite',num:'2.3',title:'无限挑战模式',sub:'连续下落 · 难度逐渐提升',desc:'黑块在四轨间连续出现，逐块提速，无下落速度上限。漏击或敲错位置后本轮结束。',count:null,label:'挑战记录',kind:'infinite',eyebrow:'ADVANCED · 2.3'},
         {id:'paper',num:'附加',title:'纸带音游挑战',sub:'速度变化 · 10 个目标',desc:'四轨纸带挑战模拟：黑色目标块速度变化，共 10 个目标，敲中目标块才计为有效。',count:10,label:'10 个目标',kind:'paper',eyebrow:'BONUS · PAPER TAPE'}
       ];
       const $=s=>document.querySelector(s),els={app:$('.app'),layout:$('.layout'),sidebar:$('#sidebar'),modeList:$('#modeList'),lanes:$('#lanes'),arena:$('#arena'),title:$('#modeTitle'),desc:$('#modeDesc'),eyebrow:$('#modeEyebrow'),pill:$('#statePill'),state:$('#stateText'),idle:$('#idleOverlay'),idleTitle:$('#idleTitle'),idleCopy:$('#idleCopy'),start:$('#startBtn'),pause:$('#pauseBtn'),hits:$('#hitsValue'),errors:$('#errorsValue'),misses:$('#missesValue'),progress:$('#progressValue'),bar:$('#progressBar'),left:$('#progressLeft'),right:$('#progressRight'),hint:$('#controlHint'),logs:$('#logList'),export:$('#exportBtn'),clear:$('#clearBtn'),callout:$('#callout'),order:$('#moduleOrder'),orderNum:$('#orderNum'),meta:$('#arenaMeta'),resultModal:$('#resultModal')};
@@ -171,7 +172,7 @@
           const available=[0,1,2,3].filter(lane=>!previousLanes.includes(lane));
           lanes=Array.from({length:lanes.length},()=>available.splice(rand(available.length),1)[0]);
         }
-        const travel=m.kind==='variable'?(i<10?4200:i<20?3500:2900):m.kind==='paper'?(i<4?2600:i<7?2100:1650):m.kind==='infinite'?Math.max(2160,3900-i*8.22):m.kind==='complex'?4000:2450;
+        const travel=m.kind==='variable'?(i<10?4200:i<20?3500:2900):m.kind==='paper'?(i<4?2600:i<7?2100:1650):m.kind==='infinite'?infiniteTravelTime(i):m.kind==='complex'?4000:2450;
         events.push({id:i,at:time,lanes:lanes.map(lane=>({lane,hit:false,miss:false,spawn:time-travel,travel})),done:false});
       }return events}
       function startRun(){if(!awaitingStart||run&&run.active)return;awaitingStart=false;els.app.classList.remove('awaiting-start');$('#testExit').textContent='结束并返回';els.resultModal.classList.remove('open');els.resultModal.style.display='none';$('#runSummary').hidden=true;document.querySelectorAll('.target').forEach(x=>x.remove());updateStats(0,0,0,0,selected.count);els.bar.style.width='0%';els.right.textContent='0%';logRows=[];renderLogs();if(selected.kind==='sequence'){
@@ -190,7 +191,7 @@
         if(lastAt-t>12000)return;
         const first=run.events.length;
         for(let i=first;i<first+30;i++){
-          const interval=Math.max(300,540-i*1.14),at=lastAt+interval+rand(40),travel=Math.max(2160,3900-i*8.22),previous=run.events.at(-1).lanes.map(note=>note.lane),available=[0,1,2,3].filter(candidate=>!previous.includes(candidate)),lane=available[rand(available.length)];
+          const interval=Math.max(300,540-i*1.14),at=lastAt+interval+rand(40),travel=infiniteTravelTime(i),previous=run.events.at(-1).lanes.map(note=>note.lane),available=[0,1,2,3].filter(candidate=>!previous.includes(candidate)),lane=available[rand(available.length)];
           const event={id:i,at,lanes:[{lane,hit:false,miss:false,spawn:at-travel,travel}],done:false};
           event.lanes[0].event=event;run.events.push(event);run.notes.push(event.lanes[0]);lastAt=at;
         }

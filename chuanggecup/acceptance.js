@@ -11,7 +11,7 @@
     { id: '1.3', title: '基础挑战模式', kind: 'basic', total: 15, max: 25, short: '固定速度 · 15 块', rule: '敲中黑块。正确轨道提前或晚击扣 1 分，点错轨道或漏击各扣 2 分，扣分累计。' },
     { id: '2.1', title: '复杂音符模式', kind: 'complex', total: 20, max: 10, short: '密集与双轨 · 20 块', rule: '共 20 个黑块，双轨同时出现时逐块计数。每漏击一块或误击一次扣 0.5 分。' },
     { id: '2.2', title: '变速模式', kind: 'variable', total: 30, max: 15, short: '三档速度 · 30 块', rule: '共 30 块，沿用调试测评的三档下落速度。每漏击一块或误击一次扣 0.5 分。' },
-    { id: '2.3', title: '无限挑战模式', kind: 'infinite', total: null, max: null, short: '递增难度 · 击打记录', rule: '后续黑块下落更快，间隔也会缩短。累计 6 次误击或 11 次漏击时结束，记录有效击打、误击、漏击和结束速度。' }
+    { id: '2.3', title: '无限挑战模式', kind: 'infinite', total: null, max: null, short: '递增难度 · 击打记录', rule: '黑块逐块提速，无下落速度上限。预定到达间隔逐渐缩短至约 0.30～0.34 秒。累计 6 次误击或 11 次漏击时结束，记录有效击打、误击、漏击和结束速度。' }
   ];
   const $ = id => document.getElementById(id);
   const app = $('app');
@@ -383,7 +383,7 @@
       return { gap: index === 0 ? 3600 : interval + randomIndex(30), travel };
     }
     const interval = Math.max(300, 540 - index * 1.14);
-    const travel = Math.max(2160, 3900 - index * 8.22);
+    const travel = infiniteTravelTime(index);
     return { gap: index === 0 ? 3500 : interval + randomIndex(40), travel };
   }
 

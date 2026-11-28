@@ -215,6 +215,13 @@ h1 { font-size: clamp(2rem, 5vw, 3.8rem); letter-spacing: -.05em; line-height: 1
 .ready-card { color: var(--ink); max-width: 33rem; border: 1px solid #8576b6; border-radius: 13px; background: linear-gradient(135deg, #211e3a, #141a2c); padding: clamp(1rem, 4vw, 2.1rem); box-shadow: 0 18px 65px #16102662, inset 0 1px #e5d9ff35; }
 .ready-card h2 { margin-bottom: .65rem; font-size: clamp(1.35rem, 5vw, 2rem); }
 .ready-card p:not(.eyebrow) { color: var(--muted); line-height: 1.6; }
+.sequence-setup { flex-shrink: 0; padding: .65rem max(1rem, calc((100% - 1200px) / 2)); background: #111c2a; color: var(--ink); }
+.sequence-setup p { margin: 0 0 .4rem; color: var(--muted); font-size: .82rem; line-height: 1.5; }
+.sequence-controls { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem 1rem; }
+.sequence-controls label { display: flex; align-items: center; gap: .5rem; font-size: .85rem; }
+.sequence-controls select { min-height: 44px; padding: .3rem .5rem; border: 1px solid #547b8b; border-radius: 8px; background: #142334; color: var(--ink); font: inherit; }
+.sequence-controls select:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; }
+.sequence-controls input { width: clamp(6rem, 24vw, 15rem); height: 44px; margin: 0; accent-color: var(--mint); }
 .result-panel { padding: clamp(1.3rem, 5vw, 3.5rem); position: relative; overflow: hidden; isolation: isolate; }
 .result-panel::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: linear-gradient(90deg, transparent, var(--violet), transparent); box-shadow: 0 0 22px 3px #af97ff3d; animation: sweep .85s ease-out both; }
 .result-panel.perfect { border-color: #6fae9d; }

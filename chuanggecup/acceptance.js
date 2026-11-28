@@ -6,7 +6,7 @@
   const TILE_HEIGHT = 56;
   const FORMAL_PASSWORD = '202619';
   const questions = [
-    { id: '1.1', title: '模块顺序测试', kind: 'sequence', total: 4, max: 10, short: '四列依次点击', rule: '从左到右依次点击四列的任意位置。每漏一列或误击一次扣 3 分。未点完可点击「结束本题」结算。' },
+    { id: '1.1', title: '模块顺序测试', kind: 'sequence', total: 4, max: 10, short: '四列依次点击', rule: '黑块用于对位。请从左到右依次点击四列的任意位置。每漏一列或误击一次扣 3 分。' },
     { id: '1.2', title: '静态画面识别', kind: 'static', total: 10, max: 20, short: '手动移动 · 10 块', rule: '用鼠标滚轮或在屏幕上向下拖动，让黑块进入打击位置。命中得 2 分，误击扣 2 分，未命中的黑块完全滑出底边时计为漏击。' },
     { id: '1.3', title: '基础挑战模式', kind: 'basic', total: 15, max: 25, short: '固定速度 · 15 块', rule: '敲中黑块。正确轨道提前或晚击扣 1 分，点错轨道或漏击各扣 2 分，扣分累计。' },
     { id: '2.1', title: '复杂音符模式', kind: 'complex', total: 20, max: 10, short: '密集与双轨 · 20 块', rule: '共 20 个黑块，双轨同时出现时逐块计数。每漏击一块或误击一次扣 0.5 分。' },
@@ -16,6 +16,9 @@
   const $ = id => document.getElementById(id);
   const app = $('app');
   const arena = $('arena');
+  const sequenceSetup = $('sequenceSetup');
+  const sequenceDisplay = $('sequenceDisplay');
+  const sequencePosition = $('sequencePosition');
   const exitFormalDialog = $('exitFormalDialog');
   const formalPasswordDialog = $('formalPasswordDialog');
   const formalPassword = $('formalPassword');
@@ -319,6 +322,7 @@
     }
     if (stage === 'formal' && attemptList(question).length >= MAX_ATTEMPTS) return;
     stopRun();
+    const sequence = question.kind === 'sequence';
     run = {
       question, fromSummary, phase: 'ready', notes: [], clicks: [],
       hits: 0, errors: 0, misses: 0, timingErrors: 0, wrongLane: 0,
@@ -328,14 +332,22 @@
     $('gameMode').textContent = question.id;
     $('gameTitle').textContent = question.title;
     $('readyTitle').textContent = question.title;
-    $('readyLabel').textContent = stage === 'formal'
+    const readyLabel = stage === 'formal'
       ? `正式测评 · 第 ${attemptList(question).length + 1} / 3 次`
       : '现场调试 · 试打';
+    $('readyLabel').textContent = readyLabel;
     $('readyCopy').textContent = question.rule;
-    $('ready').hidden = false;
+    $('ready').hidden = sequence;
+    sequenceSetup.hidden = !sequence;
+    if (sequence) {
+      run.notes = lanes.map((_, lane) => createNote(lane));
+      run.sequenceNext = 0;
+      $('sequenceReadyCopy').textContent = `${readyLabel}。${question.rule}`;
+    }
     $('endRunButton').textContent = fromSummary ? '返回汇总' : '返回选题';
     updateHits();
     show('game');
+    if (sequence) renderSequence();
   }
 
   function updateHits() {
@@ -412,7 +424,11 @@
     run.phase = 'running';
     run.start = performance.now();
     const { kind, total } = run.question;
-    if (kind === 'static') {
+    if (kind === 'sequence') {
+      // Keep the preview's tile position when the controls below the arena hide.
+      run.sequenceTop = sequencePreviewTop();
+      sequenceSetup.hidden = true;
+    } else if (kind === 'static') {
       const height = arena.clientHeight;
       const pitch = Math.max(110, Math.round(height * .14));
       for (let i = 0; i < total; i++) {
@@ -423,15 +439,16 @@
       run.scroll = 0;
       run.lowestInitial = Math.max(0, height * .5 - TILE_HEIGHT);
       run.maxScroll = height - run.lowestInitial + (total - 1) * pitch;
-    } else if (kind !== 'sequence') {
+    } else {
       buildMovingNotes(4200);
       run.speed = Math.round(Math.max(1, arena.clientHeight - TILE_HEIGHT) * 1000 / run.notes[0].travel);
     }
     $('ready').hidden = true;
     $('endRunButton').textContent = '结束本题';
     tone([450, 660], .055);
-    if (kind === 'static') renderStatic();
-    else if (kind !== 'sequence') frame = requestAnimationFrame(tick);
+    if (kind === 'sequence') renderSequence();
+    else if (kind === 'static') renderStatic();
+    else frame = requestAnimationFrame(tick);
   }
 
   function drawNote(note, top, height) {
@@ -445,6 +462,26 @@
       note.element = tile;
     }
     note.element.style.transform = `translateY(${top}px)`;
+  }
+
+  function sequencePreviewTop() {
+    return Math.max(0, arena.clientHeight - TILE_HEIGHT) * sequencePosition.valueAsNumber / 100;
+  }
+
+  function renderSequence() {
+    const display = sequenceDisplay.value;
+    $('sequencePositionControl').hidden = display === 'none';
+    const height = arena.clientHeight;
+    const top = Math.min(run.sequenceTop ?? sequencePreviewTop(), Math.max(0, height - TILE_HEIGHT));
+    for (const note of run.notes) {
+      const visible = display === 'all' ? note.lane >= run.sequenceNext
+        : display === 'ordered' && note.lane === run.sequenceNext;
+      if (visible) drawNote(note, top, height);
+      else if (note.element) {
+        note.element.remove();
+        note.element = null;
+      }
+    }
   }
 
   function resolveNote(note, hit) {
@@ -580,6 +617,10 @@
         { backgroundColor: 'transparent', boxShadow: 'inset 0 0 0 0 #269e8400' }
       ], 220);
       run.clicks.push(lane);
+      if (lane === run.sequenceNext) {
+        run.sequenceNext++;
+        renderSequence();
+      }
       const score = evaluateSequence(run.clicks);
       run.hits = score.hits;
       run.errors = score.errors;
@@ -853,6 +894,12 @@
     $('widthValue').value = width;
   });
   $('startRunButton').addEventListener('click', startRun);
+  $('startSequenceButton').addEventListener('click', startRun);
+  for (const control of [sequenceDisplay, sequencePosition]) {
+    control.addEventListener('input', () => {
+      if (run?.phase === 'ready' && run.question.kind === 'sequence') renderSequence();
+    });
+  }
   $('endRunButton').addEventListener('click', () => {
     if (!run || run.phase === 'finishing') return;
     if (run.phase === 'running') {
@@ -903,6 +950,7 @@
     });
   }
   window.addEventListener('resize', () => {
+    if (run && run.question.kind === 'sequence' && run.phase !== 'finishing') renderSequence();
     if (run?.phase === 'running' && run.question.kind === 'static') renderStatic();
   });
   setInterval(updateClock, 200);

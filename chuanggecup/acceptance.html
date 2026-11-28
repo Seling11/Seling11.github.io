@@ -100,6 +100,22 @@
           </div>
         </div>
       </div>
+      <div class="sequence-setup" id="sequenceSetup" hidden>
+        <p id="sequenceReadyCopy"></p>
+        <div class="sequence-controls">
+          <label>黑块显示
+            <select id="sequenceDisplay">
+              <option value="all">同时显示</option>
+              <option value="ordered">从左到右依次显示</option>
+              <option value="none">隐藏黑块</option>
+            </select>
+          </label>
+          <label id="sequencePositionControl">黑块高度
+            <input id="sequencePosition" type="range" min="0" max="100" value="50">
+          </label>
+          <button type="button" class="button primary" id="startSequenceButton">开始本题</button>
+        </div>
+      </div>
     </section>
 
     <section class="screen workspace result-screen" id="result" hidden aria-labelledby="resultTitle">

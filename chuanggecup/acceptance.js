@@ -873,12 +873,13 @@
   }, { passive: false });
   arena.addEventListener('pointerdown', event => {
     if (run?.phase !== 'running' || event.button !== 0) return;
-    if (run.question.kind !== 'static' || event.pointerType === 'mouse') {
+    // The first touch controls scrolling. Other contacts strike at touchdown,
+    // while the tile is still at the position the device aimed at.
+    if (run.question.kind !== 'static' || event.pointerType === 'mouse' || drag) {
       event.preventDefault();
       hitLane(event);
       return;
     }
-    if (drag) return;
     drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, lastY: event.clientY, moved: false };
     arena.setPointerCapture(event.pointerId);
   });
